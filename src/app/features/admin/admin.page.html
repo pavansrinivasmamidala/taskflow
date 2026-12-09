@@ -1,0 +1,112 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Admin</p>
+    <h1 tabindex="-1">Team and roles</h1>
+    <p class="description">Add people, change roles and remove members. Only admins can see this page.</p>
+  </div>
+</header>
+
+<div class="layout">
+  <section class="panel" aria-labelledby="members-title">
+    <h2 id="members-title">Members ({{ (store.items$ | async)?.length ?? 0 }})</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Members table (scrolls sideways)">
+      <table class="members">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Role</th>
+            <th scope="col"><span class="cdk-visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of store.items$ | async; track m.id) {
+            <tr [attr.data-testid]="'member-' + m.id">
+              <th scope="row">
+                <span class="person">
+                  <tf-avatar [member]="m" />
+                  <span>
+                    <span class="name"
+                      >{{ m.name }}
+                      @if (isSelf(m)) {
+                        <span class="you">(you)</span>
+                      }
+                    </span>
+                    <span class="sub">{{ m.title || 'No title' }} · {{ m.email }}</span>
+                  </span>
+                </span>
+              </th>
+              <td>
+                <mat-form-field class="role" subscriptSizing="dynamic">
+                  <mat-label>Role</mat-label>
+                  <mat-select
+                    [value]="m.role"
+                    (selectionChange)="changeRole(m, $event)"
+                    [disabled]="isSelf(m)"
+                    [attr.aria-label]="'Role for ' + m.name"
+                  >
+                    <mat-option value="admin">Admin</mat-option>
+                    <mat-option value="member">Member</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </td>
+              <td class="actions">
+                @if (!isProtected(m)) {
+                  <button mat-icon-button type="button" (click)="remove(m)" [attr.aria-label]="'Remove ' + m.name">
+                    <mat-icon svgIcon="delete" />
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="note">You can't change your own role. The two demo sign-in accounts can't be removed.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="add-title">
+    <h2 id="add-title">Add a member</h2>
+    <form [formGroup]="form" #formDir="ngForm" (ngSubmit)="add(formDir)" novalidate aria-labelledby="add-title">
+      @if (formError()) {
+        <p class="error" role="alert">{{ formError() }}</p>
+      }
+      <mat-form-field class="full">
+        <mat-label>Full name</mat-label>
+        <input matInput id="member-name" formControlName="name" autocomplete="off" maxlength="60" required />
+        @if (form.controls.name.invalid) {
+          <mat-error>{{ error('name', 'Full name') }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field class="full">
+        <mat-label>Email</mat-label>
+        <input
+          matInput
+          id="member-email"
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+          maxlength="120"
+          required
+        />
+        @if (form.controls.email.invalid) {
+          <mat-error>{{ error('email', 'Email') }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field class="full">
+        <mat-label>Job title</mat-label>
+        <input matInput id="member-title" formControlName="title" autocomplete="off" maxlength="60" />
+        <mat-hint>Optional</mat-hint>
+      </mat-form-field>
+      <mat-form-field class="full">
+        <mat-label>Role</mat-label>
+        <mat-select id="member-role" formControlName="role">
+          <mat-option value="member">Member</mat-option>
+          <mat-option value="admin">Admin</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="adding()">
+        <mat-icon svgIcon="person_add" /> {{ adding() ? 'Adding…' : 'Add member' }}
+      </button>
+    </form>
+  </section>
+</div>

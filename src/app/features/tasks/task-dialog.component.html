@@ -1,0 +1,215 @@
+<div class="dialog-head">
+  <h2 mat-dialog-title id="task-dialog-title">{{ isEdit ? 'Task details' : 'New task' }}</h2>
+  <button mat-icon-button type="button" class="close" (click)="close()" aria-label="Close dialog">
+    <mat-icon svgIcon="close" />
+  </button>
+</div>
+
+<mat-dialog-content>
+  @if (loading()) {
+    <div class="loading" role="status"><mat-spinner diameter="32" aria-label="Loading task" /></div>
+  } @else if (loadError()) {
+    <p class="load-error" role="alert">{{ loadError() }}</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" id="task-form" novalidate aria-labelledby="task-dialog-title">
+      <tf-error-summary [errors]="fieldErrors()" />
+      @if (formError()) {
+        <p class="form-error" role="alert">{{ formError() }}</p>
+      }
+
+      <mat-form-field class="full">
+        <mat-label>Title</mat-label>
+        <input matInput id="task-title" formControlName="title" maxlength="120" autocomplete="off" required />
+        @if (form.controls.title.invalid) {
+          <mat-error>{{ errorFor('title', 'Title') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="row">
+        <mat-form-field>
+          <mat-label>Project</mat-label>
+          <mat-select id="task-project" formControlName="projectId" required>
+            @for (p of projects.items$ | async; track p.id) {
+              <mat-option [value]="p.id">{{ p.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.projectId.invalid) {
+            <mat-error>{{ errorFor('projectId', 'Project') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Status</mat-label>
+          <mat-select id="task-status" formControlName="columnId" required>
+            @for (c of columns(); track c.id) {
+              <mat-option [value]="c.id">{{ c.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.columnId.invalid) {
+            <mat-error>{{ errorFor('columnId', 'Status') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field>
+          <mat-label>Assignee</mat-label>
+          <mat-select id="task-assignee" formControlName="assigneeId">
+            <mat-option [value]="null">Unassigned</mat-option>
+            @for (m of members.items$ | async; track m.id) {
+              <mat-option [value]="m.id">{{ m.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Priority</mat-label>
+          <mat-select id="task-priority" formControlName="priority">
+            @for (p of priorities; track p) {
+              <mat-option [value]="p">{{ priorityLabels[p] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field>
+          <mat-label>Start date</mat-label>
+          <input
+            matInput
+            id="task-start"
+            formControlName="startDate"
+            [matDatepicker]="startPicker"
+            [errorStateMatcher]="startMatcher"
+          />
+          <mat-hint>MM/DD/YYYY</mat-hint>
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker">
+            <mat-icon matDatepickerToggleIcon svgIcon="calendar_today" />
+          </mat-datepicker-toggle>
+          <mat-datepicker #startPicker />
+          <mat-error>{{ errorFor('startDate', 'Start date') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Due date</mat-label>
+          <input matInput id="task-due" formControlName="dueDate" [matDatepicker]="duePicker" />
+          <mat-hint>MM/DD/YYYY</mat-hint>
+          <mat-datepicker-toggle matIconSuffix [for]="duePicker">
+            <mat-icon matDatepickerToggleIcon svgIcon="calendar_today" />
+          </mat-datepicker-toggle>
+          <mat-datepicker #duePicker />
+          @if (form.controls.dueDate.invalid) {
+            <mat-error>{{ errorFor('dueDate', 'Due date') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <mat-form-field class="full">
+        <mat-label>Labels</mat-label>
+        <mat-chip-grid #chipGrid aria-label="Labels" formControlName="labels">
+          @for (label of form.controls.labels.value; track label) {
+            <mat-chip-row (removed)="removeLabel(label)">
+              {{ label }}
+              <button matChipRemove [attr.aria-label]="'Remove label ' + label">
+                <mat-icon svgIcon="close" />
+              </button>
+            </mat-chip-row>
+          }
+          <input
+            id="task-labels"
+            placeholder="Add a label"
+            [matChipInputFor]="chipGrid"
+            [matChipInputSeparatorKeyCodes]="separatorKeys"
+            (matChipInputTokenEnd)="addLabel($event)"
+            maxlength="24"
+          />
+        </mat-chip-grid>
+        <mat-hint>Press Enter or comma to add. Up to 8.</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field class="full">
+        <mat-label>Description</mat-label>
+        <textarea matInput id="task-description" formControlName="description" rows="4" maxlength="4000"></textarea>
+        @if (form.controls.description.invalid) {
+          <mat-error>{{ errorFor('description', 'Description') }}</mat-error>
+        }
+      </mat-form-field>
+    </form>
+
+    @if (task(); as t) {
+      <p class="meta">
+        Created {{ t.createdAt | date: 'mediumDate' }}
+        @if ((membersById$ | async)?.get(t.createdBy); as creator) {
+          by {{ creator.name }}
+        }
+        · Updated {{ t.updatedAt | date: 'medium' }}
+      </p>
+
+      <section class="comments" aria-labelledby="comments-title">
+        <h3 id="comments-title">Comments ({{ comments().length }})</h3>
+        @if (commentsLoading()) {
+          <p role="status">Loading comments…</p>
+        } @else {
+          <ol class="comment-list">
+            @for (c of comments(); track c.id) {
+              @let author = (membersById$ | async)?.get(c.authorId);
+              <li>
+                <tf-avatar [member]="author" size="small" />
+                <div class="comment-body">
+                  <p class="comment-meta">
+                    <strong>{{ author?.name ?? 'Former member' }}</strong>
+                    <time [attr.datetime]="c.createdAt">{{ c.createdAt | date: 'medium' }}</time>
+                  </p>
+                  <p class="comment-text">{{ c.body }}</p>
+                </div>
+                @if (canDeleteComment(c)) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    (click)="deleteComment(c)"
+                    [attr.aria-label]="'Delete comment by ' + (author?.name ?? 'former member')"
+                  >
+                    <mat-icon svgIcon="delete" />
+                  </button>
+                }
+              </li>
+            } @empty {
+              <li class="empty">No comments yet.</li>
+            }
+          </ol>
+        }
+        <form [formGroup]="commentForm" (ngSubmit)="addComment()" class="comment-form" novalidate>
+          <mat-form-field class="full">
+            <mat-label>Add a comment</mat-label>
+            <textarea matInput id="comment-body" formControlName="body" rows="2" maxlength="2000"></textarea>
+            @if (commentForm.controls.body.invalid) {
+              <mat-error>{{
+                commentForm.controls.body.hasError('maxlength')
+                  ? 'Keep comments under 2000 characters.'
+                  : 'Write a comment first.'
+              }}</mat-error>
+            }
+          </mat-form-field>
+          <button mat-stroked-button type="submit" [disabled]="postingComment()">
+            <mat-icon svgIcon="send" /> Comment
+          </button>
+        </form>
+      </section>
+    }
+  }
+</mat-dialog-content>
+
+@if (!loading() && !loadError()) {
+  <mat-dialog-actions>
+    @if (isEdit) {
+      <button mat-button type="button" class="tf-danger-text" (click)="deleteTask()">
+        <mat-icon svgIcon="delete" /> Delete
+      </button>
+    }
+    <span class="spacer"></span>
+    <button mat-button type="button" (click)="close()">Cancel</button>
+    <button mat-flat-button type="submit" form="task-form" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : isEdit ? 'Save changes' : 'Create task' }}
+    </button>
+  </mat-dialog-actions>
+}

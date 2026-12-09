@@ -1,0 +1,110 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Team</p>
+    <h1 tabindex="-1">Dashboard</h1>
+    <p class="description">Where work stands across every project today.</p>
+  </div>
+</header>
+
+@let view = view$ | async;
+@if (view === null) {
+  <p role="status">Loading dashboard…</p>
+} @else if (view === 'error') {
+  <p role="alert">The dashboard could not be loaded. Try again in a moment.</p>
+} @else {
+  <section aria-labelledby="totals-title">
+    <h2 id="totals-title" class="cdk-visually-hidden">Totals</h2>
+    <dl class="tiles">
+      <div class="tile">
+        <dt>Total tasks</dt>
+        <dd>{{ view.data.totals.total }}</dd>
+      </div>
+      <div class="tile">
+        <dt>Open</dt>
+        <dd>{{ view.data.totals.open }}</dd>
+      </div>
+      <div class="tile">
+        <dt>Done</dt>
+        <dd>{{ view.data.totals.done }}</dd>
+      </div>
+      <div class="tile" [class.alert]="view.data.totals.overdue > 0">
+        <dt>Overdue</dt>
+        <dd>{{ view.data.totals.overdue }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <tf-bar-chart heading="Tasks by status" labelHeader="Status" [series]="['Tasks']" [rows]="view.status" />
+    </section>
+    <section class="panel">
+      <tf-bar-chart
+        heading="Tasks by assignee"
+        labelHeader="Assignee"
+        [series]="['Open', 'Done']"
+        [rows]="view.assignees"
+      />
+    </section>
+
+    <section class="panel" aria-labelledby="workload-title">
+      <h2 id="workload-title">Workload</h2>
+      <p class="note">Open tasks weighted by priority: low 1, medium 2, high 3, urgent 5 points.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Workload table (scrolls sideways)">
+        <table class="workload">
+          <thead>
+            <tr>
+              <th scope="col">Member</th>
+              <th scope="col">Open</th>
+              <th scope="col">Due in 7 days</th>
+              <th scope="col">Overdue</th>
+              <th scope="col">Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (w of view.data.workload; track w.memberId) {
+              <tr>
+                <th scope="row">{{ w.name }}</th>
+                <td>{{ w.open }}</td>
+                <td>{{ w.dueThisWeek }}</td>
+                <td [class.alert-text]="w.overdue > 0">{{ w.overdue }}</td>
+                <td>
+                  <span class="points"
+                    ><span class="meter" aria-hidden="true"
+                      ><span
+                        [style.inline-size.%]="(w.points / (view.data.workload[0]?.points || 1)) * 100"
+                      ></span></span
+                    >{{ w.points }}</span
+                  >
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="overdue-title">
+      <h2 id="overdue-title">Overdue ({{ view.data.overdue.length }})</h2>
+      @let members = membersById$ | async;
+      <ul class="overdue">
+        @for (o of view.data.overdue; track o.id) {
+          <li>
+            <button type="button" class="link-btn" (click)="open(o.id)">{{ o.title }}</button>
+            <span class="sub">
+              {{ o.projectName }} ·
+              {{ o.assigneeId ? (members?.get(o.assigneeId)?.name ?? 'Unknown') : 'Unassigned' }} ·
+              <tf-priority [priority]="o.priority" />
+            </span>
+            <span class="late"
+              >{{ o.daysOverdue }} {{ o.daysOverdue === 1 ? 'day' : 'days' }} late
+              <span class="muted">(due {{ formatDate(o.dueDate) }})</span></span
+            >
+          </li>
+        } @empty {
+          <li class="muted">Nothing is overdue. Nice.</li>
+        }
+      </ul>
+    </section>
+  </div>
+}

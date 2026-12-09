@@ -1,0 +1,129 @@
+figure {
+  margin: 0;
+}
+
+figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  h2 {
+    margin: 0 0 12px;
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.legend {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font: var(--mat-sys-label-medium);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.swatch {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 3px;
+}
+
+.chart {
+  display: grid;
+  gap: 8px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(96px, 30%) 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.label {
+  font: var(--mat-sys-body-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  display: flex;
+  min-block-size: 24px;
+  background: var(--mat-sys-surface-container-high);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar,
+.swatch {
+  &[data-series='0'] {
+    background: var(--tf-chart-1);
+    color: var(--tf-chart-1-on);
+  }
+
+  &[data-series='1'] {
+    background: var(--tf-chart-2);
+    color: var(--tf-chart-2-on);
+    background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(255 255 255 / 0.18) 5px 8px);
+  }
+}
+
+.bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline: 6px;
+  min-inline-size: 24px;
+  font: 600 12px/1 var(--tf-font);
+}
+
+.zero {
+  padding-inline: 8px;
+  align-self: center;
+  font: 600 12px/1 var(--tf-font);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+details {
+  margin-block-start: 12px;
+
+  summary {
+    cursor: pointer;
+    color: var(--mat-sys-primary);
+    font: var(--mat-sys-label-large);
+    inline-size: fit-content;
+    border-radius: 4px;
+
+    &:focus-visible {
+      outline: 3px solid var(--tf-focus);
+      outline-offset: 2px;
+    }
+  }
+}
+
+table {
+  margin-block-start: 8px;
+  border-collapse: collapse;
+  inline-size: 100%;
+  font: var(--mat-sys-body-medium);
+
+  th,
+  td {
+    text-align: start;
+    padding: 6px 8px;
+    border-block-end: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>TaskFlow · Team Project Tracker</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="TaskFlow is a demo team project tracker with Kanban boards, a task table, a team dashboard and role-based admin, built with Angular, RxJS and Angular Material."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#026a60" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1513" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      try {
+        var t = localStorage.getItem('taskflow.theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <tf-root>
+      <!-- Painted before any JavaScript runs; App keeps the same splash until the first route renders. -->
+      <main class="tf-splash" aria-busy="true">
+        <svg class="tf-splash-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect x="2" y="2" width="28" height="28" rx="8" />
+          <rect x="8" y="8" width="5" height="16" rx="2" class="col" />
+          <rect x="15" y="8" width="5" height="10" rx="2" class="col" />
+          <rect x="22" y="8" width="3" height="6" rx="1.5" class="col" />
+        </svg>
+        <p>Loading TaskFlow…</p>
+      </main>
+    </tf-root>
+    <noscript>TaskFlow needs JavaScript to run.</noscript>
+  </body>
+</html>

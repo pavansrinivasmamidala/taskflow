@@ -1,0 +1,9 @@
+dist
+coverage
+.angular
+node_modules
+package-lock.json
+src/app/core/icons.generated.ts
+src/styles/_theme-colors.scss
+cypress/screenshots
+lighthouse

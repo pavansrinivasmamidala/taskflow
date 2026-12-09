@@ -1,0 +1,83 @@
+@let status = store.status$ | async;
+@if (status === 'loading') {
+  <div class="center" role="status"><mat-spinner diameter="40" aria-label="Loading board" /></div>
+} @else if (status === 'error') {
+  <div class="center">
+    <h1 tabindex="-1">Board not available</h1>
+    <p>This project could not be loaded. It may have been deleted.</p>
+    <a mat-flat-button routerLink="/projects">Back to projects</a>
+  </div>
+} @else {
+  @if (store.project$ | async; as project) {
+    <header class="page-header">
+      <div>
+        <p class="eyebrow"><a routerLink="/projects">Projects</a> / {{ project.key }}</p>
+        <h1 tabindex="-1">{{ project.name }}</h1>
+        @if (project.description) {
+          <p class="description">{{ project.description }}</p>
+        }
+      </div>
+      <button mat-flat-button type="button" (click)="newTask()"><mat-icon svgIcon="add" /> New task</button>
+    </header>
+  }
+
+  <p id="board-kbd-hint" class="hint">
+    <mat-icon svgIcon="info" />
+    <span>
+      Drag cards between columns, or focus a card and press <kbd>Alt</kbd> + arrow keys to move it. The
+      <span class="nowrap">Move menu</span> on each card does the same.
+    </span>
+  </p>
+
+  @let membersById = membersById$ | async;
+  <div class="board" cdkDropListGroup>
+    @for (col of store.columns$ | async; track col.column.id) {
+      @let allColumns = (store.board$ | async)?.columns ?? [];
+      <section class="column" [attr.aria-labelledby]="'col-' + col.column.id">
+        <header class="column-head">
+          <h2 [id]="'col-' + col.column.id">{{ col.column.name }}</h2>
+          <span class="count"
+            >{{ col.tasks.length
+            }}<span class="cdk-visually-hidden"> {{ col.tasks.length === 1 ? 'task' : 'tasks' }}</span></span
+          >
+        </header>
+        <ol
+          class="list"
+          cdkDropList
+          [id]="col.column.id"
+          [cdkDropListData]="col"
+          (cdkDropListDropped)="drop($event)"
+          [attr.aria-labelledby]="'col-' + col.column.id"
+          [attr.data-testid]="'column-' + col.column.id"
+        >
+          @for (task of col.tasks; track task.id; let i = $index) {
+            <li
+              class="item"
+              cdkDrag
+              [cdkDragData]="task"
+              [cdkDragStartDelay]="{ touch: 200, mouse: 0 }"
+              [attr.data-testid]="'card-' + task.id"
+            >
+              <tf-task-card
+                [task]="task"
+                [columns]="allColumns"
+                [members]="membersById"
+                [index]="i"
+                [columnSize]="col.tasks.length"
+                [done]="col.column.category === 'done'"
+                (open)="openTask($event)"
+                (move)="move($event)"
+              />
+              <div class="placeholder" *cdkDragPlaceholder></div>
+            </li>
+          } @empty {
+            <li class="empty">No tasks yet</li>
+          }
+        </ol>
+        <button mat-button type="button" class="add" (click)="newTask(col.column.id)">
+          <mat-icon svgIcon="add" /> Add task<span class="cdk-visually-hidden"> to {{ col.column.name }}</span>
+        </button>
+      </section>
+    }
+  </div>
+}

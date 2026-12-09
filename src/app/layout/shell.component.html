@@ -1,0 +1,152 @@
+<a class="skip-link" href="#main" (click)="focusMain($event)">Skip to main content</a>
+
+@let compact = compact$ | async;
+@let user = auth.user$ | async;
+<header class="topbar">
+  <mat-toolbar>
+    @if (compact) {
+      <button
+        mat-icon-button
+        type="button"
+        (click)="sidenav.toggle()"
+        aria-label="Open navigation"
+        [attr.aria-expanded]="sidenav.opened"
+        aria-controls="primary-nav"
+      >
+        <mat-icon svgIcon="menu" />
+      </button>
+    }
+    <a routerLink="/projects" class="brand" aria-label="TaskFlow home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="2" y="2" width="28" height="28" rx="8" />
+        <rect x="8" y="8" width="5" height="16" rx="2" class="col" />
+        <rect x="15" y="8" width="5" height="10" rx="2" class="col" />
+        <rect x="22" y="8" width="3" height="6" rx="1.5" class="col" />
+      </svg>
+      <span class="brand-name">TaskFlow</span>
+    </a>
+    <span class="demo-badge">Demo · synthetic data</span>
+    @if (!compact) {
+      @defer (on idle) {
+        <tf-search-box class="search" />
+      } @placeholder {
+        <div class="search search-placeholder" aria-hidden="true"></div>
+      }
+    }
+    <span class="spacer"></span>
+
+    <button mat-icon-button type="button" [matMenuTriggerFor]="themeMenu" aria-label="Theme">
+      <mat-icon svgIcon="contrast" />
+    </button>
+    <mat-menu #themeMenu="matMenu" aria-label="Theme">
+      @for (t of themes; track t.value) {
+        <button
+          mat-menu-item
+          role="menuitemradio"
+          [attr.aria-checked]="theme.preference() === t.value"
+          (click)="theme.set(t.value)"
+        >
+          <mat-icon [svgIcon]="t.value === 'dark' ? 'dark_mode' : t.value === 'light' ? 'light_mode' : 'contrast'" />
+          {{ t.label }}
+          @if (theme.preference() === t.value) {
+            <span class="check" aria-hidden="true">✓</span>
+          }
+        </button>
+      }
+    </mat-menu>
+
+    @if (user) {
+      <button mat-button type="button" class="user-btn" [matMenuTriggerFor]="userMenu">
+        <tf-avatar [member]="user" size="small" />
+        <span class="user-name">{{ user.name }}</span>
+        <span class="role-chip" [attr.data-role]="user.role">{{ user.role === 'admin' ? 'Admin' : 'Member' }}</span>
+      </button>
+      <mat-menu #userMenu="matMenu" xPosition="before">
+        <div class="menu-head" aria-hidden="true">
+          <strong>{{ user.name }}</strong>
+          <span>{{ user.email }}</span>
+        </div>
+        <mat-divider />
+        <button mat-menu-item type="button" (click)="resetDemo()"><mat-icon svgIcon="restart_alt" /> Reset demo</button>
+        <button mat-menu-item type="button" (click)="signOut()">
+          <mat-icon svgIcon="logout" /> Sign out / switch role
+        </button>
+      </mat-menu>
+    }
+  </mat-toolbar>
+  @if (compact) {
+    <div class="search-row">
+      @defer (on idle) {
+        <tf-search-box />
+      } @placeholder {
+        <div class="search-placeholder" aria-hidden="true"></div>
+      }
+    </div>
+  }
+  @if (nonPersistent$ | async) {
+    <p class="banner" role="status">
+      <mat-icon svgIcon="warning" />
+      This deployment has no database. Edits are kept only briefly and won't persist between visits.
+    </p>
+  }
+</header>
+
+<mat-sidenav-container class="container">
+  <mat-sidenav #sidenav [mode]="compact ? 'over' : 'side'" [opened]="!compact" class="sidenav" [attr.role]="null">
+    <nav id="primary-nav" aria-label="Primary">
+      <mat-nav-list>
+        <a
+          mat-list-item
+          routerLink="/projects"
+          routerLinkActive
+          #rlaP="routerLinkActive"
+          [activated]="rlaP.isActive"
+          [attr.aria-current]="rlaP.isActive ? 'page' : null"
+        >
+          <mat-icon matListItemIcon svgIcon="view_kanban" /> <span matListItemTitle>Projects</span>
+        </a>
+        <a
+          mat-list-item
+          routerLink="/tasks"
+          routerLinkActive
+          #rlaT="routerLinkActive"
+          [activated]="rlaT.isActive"
+          [attr.aria-current]="rlaT.isActive ? 'page' : null"
+        >
+          <mat-icon matListItemIcon svgIcon="checklist" /> <span matListItemTitle>All tasks</span>
+        </a>
+        <a
+          mat-list-item
+          routerLink="/dashboard"
+          routerLinkActive
+          #rlaD="routerLinkActive"
+          [activated]="rlaD.isActive"
+          [attr.aria-current]="rlaD.isActive ? 'page' : null"
+        >
+          <mat-icon matListItemIcon svgIcon="dashboard" /> <span matListItemTitle>Dashboard</span>
+        </a>
+        @if (auth.isAdmin$ | async) {
+          <a
+            mat-list-item
+            routerLink="/admin"
+            routerLinkActive
+            #rlaA="routerLinkActive"
+            [activated]="rlaA.isActive"
+            [attr.aria-current]="rlaA.isActive ? 'page' : null"
+          >
+            <mat-icon matListItemIcon svgIcon="group" /> <span matListItemTitle>Team and roles</span>
+          </a>
+        }
+      </mat-nav-list>
+    </nav>
+    <footer class="side-foot">
+      <a [href]="env.repoUrl" rel="noopener">Source on GitHub</a>
+      <a [href]="env.portfolioUrl" rel="noopener">Built by Pavan Kumar</a>
+    </footer>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <main id="main" #main tabindex="-1" class="main">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,173 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  block-size: 100dvh;
+}
+
+.topbar {
+  position: relative;
+  z-index: 3;
+  border-block-end: 1px solid var(--mat-sys-outline-variant);
+}
+
+mat-toolbar {
+  gap: 8px;
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  padding-inline: 8px 12px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  font: 700 20px/1 var(--tf-font);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.logo {
+  inline-size: 30px;
+  block-size: 30px;
+
+  rect:first-child {
+    fill: var(--mat-sys-primary);
+  }
+
+  .col {
+    fill: var(--mat-sys-on-primary);
+  }
+}
+
+.demo-badge {
+  font: var(--mat-sys-label-medium);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+  white-space: nowrap;
+}
+
+.search {
+  flex: 0 1 420px;
+  margin-inline-start: 16px;
+}
+
+/* Same footprint as the search box, shown until it loads on idle (no layout shift). */
+.search-placeholder {
+  block-size: 40px;
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-high);
+  border: 1px solid var(--mat-sys-outline);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user-btn {
+  gap: 8px;
+}
+
+/* mat-button wraps content in its own label span, so space the parts directly. */
+.user-name {
+  margin-inline: 8px;
+}
+
+.role-chip {
+  font: var(--mat-sys-label-small);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+
+  &[data-role='admin'] {
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+  }
+}
+
+.check {
+  margin-inline-start: auto;
+  padding-inline-start: 16px;
+}
+
+.menu-head {
+  display: grid;
+  padding: 12px 16px;
+  font: var(--mat-sys-body-medium);
+
+  span {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-small);
+  }
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font: var(--mat-sys-body-medium);
+}
+
+.container {
+  flex: 1;
+}
+
+.sidenav {
+  inline-size: 240px;
+  background: var(--mat-sys-surface-container-low);
+  border-inline-end: 1px solid var(--mat-sys-outline-variant);
+  display: flex;
+  flex-direction: column;
+}
+
+.side-foot {
+  display: grid;
+  gap: 8px;
+  padding: 16px 24px;
+  font: var(--mat-sys-body-small);
+
+  a {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.main {
+  padding: 24px clamp(16px, 3vw, 32px) 48px;
+  max-inline-size: 1600px;
+  outline: none;
+}
+
+@media (max-width: 959px) {
+  .brand-name {
+    display: none;
+  }
+
+  // Keep the account button's accessible name when its text is visually hidden.
+  .user-name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 719px) {
+  .role-chip {
+    display: none;
+  }
+}
+
+.search-row {
+  padding: 8px 12px;
+  background: var(--mat-sys-surface-container-low);
+}

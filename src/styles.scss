@@ -1,0 +1,233 @@
+@use '@angular/material' as mat;
+@use './styles/theme-colors' as tf;
+
+// TaskFlow identity: deep teal primary, plum tertiary, neutral greys, one Material 3 theme that
+// serves both light and dark through CSS light-dark() (theme-type: color-scheme).
+$tf-font:
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  Roboto,
+  'Helvetica Neue',
+  Arial,
+  sans-serif;
+
+html {
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: (
+        primary: tf.$primary-palette,
+        tertiary: tf.$tertiary-palette,
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: $tf-font,
+        brand-family: $tf-font,
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+  @include mat.strong-focus-indicators(
+    (
+      border-style: solid,
+      border-width: 3px,
+      border-radius: 6px,
+    )
+  );
+  @include mat.strong-focus-indicators-theme(
+    (
+      color: (
+        primary: tf.$primary-palette,
+        theme-type: color-scheme,
+      ),
+    )
+  );
+
+  --tf-font: #{$tf-font};
+  --tf-font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  --tf-focus: var(--mat-sys-primary);
+  --tf-chart-1: var(--mat-sys-primary);
+  --tf-chart-1-on: var(--mat-sys-on-primary);
+  --tf-chart-2: var(--mat-sys-tertiary);
+  --tf-chart-2-on: var(--mat-sys-on-tertiary);
+  --tf-priority-low: var(--mat-sys-outline);
+  --tf-priority-medium: light-dark(#2f5fa7, #9cbcff);
+  --tf-priority-high: light-dark(#b4441a, #ffb59a);
+  --tf-priority-urgent: var(--mat-sys-error);
+  --tf-priority-urgent-text: var(--mat-sys-error);
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+html,
+body {
+  block-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+// Visible focus for everything that isn't a Material component (those use strong focus indicators).
+:focus-visible {
+  outline: 3px solid var(--tf-focus);
+  outline-offset: 2px;
+}
+
+.mat-mdc-button-base:focus-visible,
+.mat-mdc-list-item:focus-visible,
+.mat-mdc-menu-item:focus-visible,
+.mat-mdc-option:focus-visible {
+  outline: none; // the strong focus indicator draws the ring
+}
+
+h1[tabindex='-1'],
+main[tabindex='-1'] {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 8px;
+  inset-block-start: -64px;
+  z-index: 2000;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  font: var(--mat-sys-label-large);
+  text-decoration: none;
+
+  &:focus {
+    inset-block-start: 8px;
+  }
+}
+
+// Page header shared by feature pages.
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block-end: 24px;
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-medium);
+  }
+
+  .eyebrow {
+    margin: 0 0 4px;
+    font: 600 12px/1.4 var(--tf-font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mat-sys-on-surface-variant);
+
+    a {
+      color: inherit;
+    }
+  }
+
+  .description {
+    margin: 6px 0 0;
+    color: var(--mat-sys-on-surface-variant);
+    max-inline-size: 70ch;
+  }
+}
+
+// Destructive actions.
+.mat-mdc-unelevated-button.tf-danger {
+  --mat-button-filled-container-color: var(--mat-sys-error);
+  --mat-button-filled-label-text-color: var(--mat-sys-on-error);
+}
+
+.mat-mdc-button.tf-danger-text {
+  --mat-button-text-label-text-color: var(--mat-sys-error);
+}
+
+.tf-snack-error {
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
+  --mat-snack-bar-button-color: var(--mat-sys-on-error-container);
+}
+
+// Icons inside buttons and lists.
+.mat-icon svg {
+  display: block;
+}
+
+// CDK drag preview is appended to <body>, outside component styles.
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 12px;
+  box-shadow: var(--mat-sys-level3);
+  list-style: none;
+}
+
+.tf-task-dialog .mat-mdc-dialog-surface {
+  border-radius: 24px;
+}
+
+@media (max-width: 599px) {
+  .tf-task-dialog {
+    max-block-size: 100dvh !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Loading splash (index.html and App): painted before JavaScript, so it uses only theme tokens. */
+.tf-splash {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-block-size: 100dvh;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-large);
+
+  p {
+    margin: 0;
+  }
+}
+
+.tf-splash-logo {
+  inline-size: 48px;
+  block-size: 48px;
+
+  rect:first-child {
+    fill: var(--mat-sys-primary);
+  }
+
+  .col {
+    fill: var(--mat-sys-on-primary);
+  }
+}

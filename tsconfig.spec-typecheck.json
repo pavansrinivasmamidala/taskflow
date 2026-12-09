@@ -1,0 +1,10 @@
+// Type-checks the specs with the same package resolution the app build uses.
+// Jest itself compiles with tsconfig.spec.json (CommonJS).
+{
+  "extends": "./tsconfig.spec.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "noEmit": true
+  }
+}

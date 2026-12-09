@@ -1,0 +1,88 @@
+<main id="main" class="login" tabindex="-1">
+  <div class="intro">
+    <p class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="2" y="2" width="28" height="28" rx="8" />
+        <rect x="8" y="8" width="5" height="16" rx="2" class="col" />
+        <rect x="15" y="8" width="5" height="10" rx="2" class="col" />
+        <rect x="22" y="8" width="3" height="6" rx="1.5" class="col" />
+      </svg>
+      TaskFlow
+    </p>
+    <h1 tabindex="-1">Plan, track and ship work as a team.</h1>
+    <p class="lead">
+      Kanban boards with keyboard-friendly drag and drop, a sortable task table, a team dashboard and role-based admin
+      tools. Built with Angular, RxJS and Angular Material on a Node.js + Express API.
+    </p>
+    <p class="badge"><span aria-hidden="true">●</span> Demo · synthetic data</p>
+  </div>
+
+  <section class="card" aria-labelledby="signin-title">
+    <h2 id="signin-title">Try the demo</h2>
+    <p class="muted">No password needed. Pick a role to explore what it can do.</p>
+
+    @if (reason() === 'expired') {
+      <p class="notice" role="status">Your session ended. Sign in again to continue.</p>
+    }
+    @if ((health.health$ | async)?.jwtConfigured === false) {
+      <p class="error" role="alert">
+        The demo API isn't configured yet (JWT_SECRET is missing), so sign-in won't work.
+      </p>
+    }
+    @if (health.nonPersistent$ | async) {
+      <p class="notice" role="status">This deployment has no database, so demo edits won't persist between visits.</p>
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="roles">
+      <button
+        mat-flat-button
+        type="button"
+        class="role"
+        (click)="signIn('admin')"
+        [disabled]="pending() !== null"
+        aria-describedby="admin-desc"
+      >
+        @if (pending() === 'admin') {
+          <mat-spinner diameter="18" aria-hidden="true" />
+        } @else {
+          <mat-icon svgIcon="admin_panel_settings" />
+        }
+        Continue as demo admin
+      </button>
+      <p id="admin-desc" class="desc">Avery Quinn · can manage the team, change roles and delete projects.</p>
+
+      <button
+        mat-stroked-button
+        type="button"
+        class="role"
+        (click)="signIn('member')"
+        [disabled]="pending() !== null"
+        aria-describedby="member-desc"
+      >
+        @if (pending() === 'member') {
+          <mat-spinner diameter="18" aria-hidden="true" />
+        } @else {
+          <mat-icon svgIcon="person" />
+        }
+        Continue as demo member
+      </button>
+      <p id="member-desc" class="desc">
+        Jordan Ellis · can create and edit tasks and projects, but not delete projects or manage people.
+      </p>
+    </div>
+
+    <p class="sandbox">
+      You get a private sandbox seeded with the same sample workspace. Your changes are visible only to you and reset
+      after 7 days, or any time with <strong>Reset demo</strong>.
+    </p>
+  </section>
+
+  <footer class="foot">
+    <a [href]="env.repoUrl" rel="noopener">Source on GitHub</a>
+    <span aria-hidden="true">·</span>
+    <a [href]="env.portfolioUrl" rel="noopener">Built by Pavan Kumar</a>
+  </footer>
+</main>

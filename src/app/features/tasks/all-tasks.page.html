@@ -1,0 +1,130 @@
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Workspace</p>
+    <h1 tabindex="-1">All tasks</h1>
+    <p class="description">Every task across projects. Sort by any column, filter, and open a task to edit it.</p>
+  </div>
+  <button mat-flat-button type="button" (click)="newTask()"><mat-icon svgIcon="add" /> New task</button>
+</header>
+
+<form class="filters" [formGroup]="filters" role="search" aria-label="Filter tasks" (submit)="$event.preventDefault()">
+  <mat-form-field class="text">
+    <mat-label>Filter</mat-label>
+    <input matInput formControlName="text" id="table-filter" autocomplete="off" placeholder="Title, label, person…" />
+    <mat-icon matIconPrefix svgIcon="filter_list" />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Project</mat-label>
+    <mat-select formControlName="projectId" id="filter-project">
+      <mat-option value="">All projects</mat-option>
+      @for (p of projects.items$ | async; track p.id) {
+        <mat-option [value]="p.id">{{ p.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Status</mat-label>
+    <mat-select formControlName="category" id="filter-status">
+      <mat-option value="">Any status</mat-option>
+      @for (c of categories; track c[0]) {
+        <mat-option [value]="c[0]">{{ c[1] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Assignee</mat-label>
+    <mat-select formControlName="assigneeId" id="filter-assignee">
+      <mat-option value="">Anyone</mat-option>
+      <mat-option value="none">Unassigned</mat-option>
+      @for (m of members.items$ | async; track m.id) {
+        <mat-option [value]="m.id">{{ m.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Priority</mat-label>
+    <mat-select formControlName="priority" id="filter-priority">
+      <mat-option value="">Any priority</mat-option>
+      @for (p of priorities; track p) {
+        <mat-option [value]="p">{{ priorityLabels[p] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  @if (hasFilters()) {
+    <button mat-button type="button" (click)="clearFilters()">Clear filters</button>
+  }
+</form>
+
+<p class="count" aria-hidden="true">{{ resultCount() }} {{ resultCount() === 1 ? 'task' : 'tasks' }}</p>
+
+<div class="table-wrap" role="region" aria-labelledby="tasks-table-caption" tabindex="0">
+  @let membersById = membersById$ | async;
+  <table mat-table [dataSource]="dataSource" matSort matSortActive="dueDate" matSortDirection="asc" class="tasks-table">
+    <caption id="tasks-table-caption" class="cdk-visually-hidden">
+      All tasks. Column headers are sort buttons.
+    </caption>
+
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Title</th>
+      <td mat-cell *matCellDef="let row">
+        <button type="button" class="link-btn" (click)="open(row)">{{ row.title }}</button>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="project">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Project</th>
+      <td mat-cell *matCellDef="let row">{{ row.projectName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+      <td mat-cell *matCellDef="let row">
+        <span class="status" [attr.data-category]="row.category">{{ row.status }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="assignee">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Assignee</th>
+      <td mat-cell *matCellDef="let row">
+        <span class="assignee">
+          <tf-avatar [member]="row.assigneeId ? membersById?.get(row.assigneeId) : null" size="small" />
+          {{ row.assigneeName }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="priority">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Priority</th>
+      <td mat-cell *matCellDef="let row"><tf-priority [priority]="row.priority" /></td>
+    </ng-container>
+
+    <ng-container matColumnDef="dueDate">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Due</th>
+      <td mat-cell *matCellDef="let row" [class.overdue]="overdue(row)">
+        @if (row.dueDate) {
+          <time [attr.datetime]="row.dueDate">{{ formatDate(row.dueDate) }}</time>
+          @if (overdue(row)) {
+            <span class="overdue-tag">Overdue</span>
+          }
+        } @else {
+          <span class="muted">No date</span>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns" [attr.data-testid]="'row-' + row.id"></tr>
+    <tr class="mat-mdc-row" *matNoDataRow>
+      <td class="mat-mdc-cell no-data" [attr.colspan]="displayedColumns.length">
+        {{ loaded() ? 'No tasks match these filters.' : 'Loading tasks…' }}
+      </td>
+    </tr>
+  </table>
+</div>
+
+<mat-paginator
+  [pageSizeOptions]="[10, 25, 50]"
+  [pageSize]="10"
+  showFirstLastButtons
+  aria-label="Choose a page of tasks"
+/>
