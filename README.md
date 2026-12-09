@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-0B6E63)](LICENSE)
 
 **Live demo:** <https://taskflow-flax-five.vercel.app> (deployed 2026-12-09; no database connected yet, see [Deploy](#deploy-vercel--neon))
-**Custom domain (pending DNS):** `https://taskflow.pavankumar.work`
+**Future domain:** `https://taskflow.pavankumar.work` (DNS not set up yet)
 
 TaskFlow is a demo team project tracker. It has Kanban boards with drag-and-drop and a keyboard alternative. Tasks carry an assignee, due date, priority, labels and comments. There is a sortable, filterable and paginated task table, a team dashboard, and an admin area for members and roles. The front end is an Angular 22 app (standalone components, RxJS stores, reactive forms, Angular Material + CDK). It talks to a Node/Express REST API in TypeScript, which runs as a Vercel function in the same project. Every visitor signs in as a demo admin or demo member and gets a private sandbox. The sandbox is seeded from a fixed seed of **synthetic data** and can be reset at any time.
 
@@ -121,11 +121,12 @@ npm run serve:prod   # http://localhost:3000 (set PORT to change it)
 
 Copy [`.env.example`](.env.example). Real values live only in the Vercel project settings and are never committed.
 
-| Variable                 | Needed                 | Purpose                                                                                                                                             |
-| ------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JWT_SECRET`             | **Production: yes**    | Signs the demo JWTs and the sandbox cookie. Locally a fixed dev secret is used. If it is missing in production, the API answers `500 CONFIG_ERROR`. |
-| `DATABASE_URL`           | Optional               | Neon/Postgres connection string. `POSTGRES_URL` also works. Without either, the in-memory store is used, and production shows a "not saved" banner. |
-| `CYPRESS_INSTALL_BINARY` | Optional (Vercel: `0`) | Skips the Cypress binary download during Vercel builds.                                                                                             |
+| Variable                 | Needed                 | Purpose                                                                                                                                                  |
+| ------------------------ | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JWT_SECRET`             | **Production: yes**    | Signs the demo JWTs and the sandbox cookie. Locally a fixed dev secret is used. If it is missing in production, the API answers `500 CONFIG_ERROR`.      |
+| `DATABASE_URL`           | Optional               | Neon/Postgres connection string. `POSTGRES_URL` also works. Without either, the in-memory store is used, and production shows a "not saved" banner.      |
+| `CYPRESS_INSTALL_BINARY` | Optional (Vercel: `0`) | Skips the Cypress binary download during Vercel builds.                                                                                                  |
+| `PORTFOLIO_URL`          | Optional (build time)  | Where the "Built by Pavan Kumar" link points. Read by `npm run build` ([`scripts/build.mjs`](scripts/build.mjs)). Defaults to `https://pavankumar.work`. |
 
 ### Database: migrations and seed
 
@@ -205,7 +206,8 @@ All figures were measured on **2026-12-09** with **Lighthouse 13.7.0** at its de
 **Status on 2026-12-09:**
 
 - Steps 1–3 are done. The Vercel project `taskflow` is linked to this repo, so pushes to `main` deploy to production.
-- `JWT_SECRET` and `CYPRESS_INSTALL_BINARY` are set for Production. Preview deployments need `JWT_SECRET` too if you use them.
+- `JWT_SECRET`, `CYPRESS_INSTALL_BINARY` and `PORTFOLIO_URL` (the portfolio's current Vercel address, until `pavankumar.work` is live) are set for Production. Preview deployments need `JWT_SECRET` too if you use them.
+- Once `pavankumar.work` serves the portfolio, delete `PORTFOLIO_URL` in Vercel and redeploy; the link then falls back to the default.
 - Steps 4 and 5 are still to do.
 
 > **Why the database matters on Vercel:** the in-memory store lives inside one function instance. Vercel can send consecutive requests to different instances. Each one then holds its own copy of a visitor's sandbox, so a move or a new task can seem to vanish on reload. Connecting Neon (step 4) fixes this.
@@ -217,6 +219,7 @@ To deploy from scratch:
 3. **Environment variables** (Production and Preview):
    - `JWT_SECRET`: a long random string, for example from `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
    - `CYPRESS_INSTALL_BINARY` = `0`.
+   - `PORTFOLIO_URL` (optional): only while the portfolio isn't on `https://pavankumar.work` yet.
 4. **Database (optional but recommended):** in the project, open _Storage → Marketplace → Neon_, create a database and connect it to the project. This sets `DATABASE_URL`. Redeploy. Migrations run on the first API request, or run `DATABASE_URL=… npm run db:migrate` from your machine. Without a database the app still runs on the in-memory store, and shows a banner saying changes can disappear.
 5. **Custom domain:** add `taskflow.pavankumar.work` under _Settings → Domains_. Then create the DNS record Vercel shows, normally **`CNAME taskflow → cname.vercel-dns.com`**.
 6. Check `https://<your-domain>/api/health`. It should report `"storage":"postgres","persistent":true`.
