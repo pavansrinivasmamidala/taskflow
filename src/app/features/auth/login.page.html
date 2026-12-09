@@ -30,7 +30,9 @@
       </p>
     }
     @if (health.nonPersistent$ | async) {
-      <p class="notice" role="status">This deployment has no database, so demo edits won't persist between visits.</p>
+      <p class="notice" role="status">
+        This demo isn't connected to a database yet, so changes can disappear, even when you reload.
+      </p>
     }
     @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>

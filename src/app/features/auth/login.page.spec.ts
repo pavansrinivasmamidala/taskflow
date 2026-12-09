@@ -43,7 +43,7 @@ describe('LoginPage', () => {
   });
 
   it('warns when the deployment has no database', () => {
-    expect(fixture.nativeElement.textContent).toContain("demo edits won't persist");
+    expect(fixture.nativeElement.textContent).toContain('changes can disappear');
   });
 
   it('signs in as the demo member and goes to the return URL', async () => {

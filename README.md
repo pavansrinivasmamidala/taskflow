@@ -4,8 +4,8 @@
 ![Demo · synthetic data](https://img.shields.io/badge/demo-synthetic%20data-8A4FBF)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0B6E63)](LICENSE)
 
-**Live demo:** — _(not deployed yet; the repo is ready to import into Vercel, see [Deploy](#deploy-vercel--neon))_
-**Planned URL:** `https://taskflow.pavankumar.work`
+**Live demo:** <https://taskflow-flax-five.vercel.app> (deployed 2026-12-09; no database connected yet, see [Deploy](#deploy-vercel--neon))
+**Custom domain (pending DNS):** `https://taskflow.pavankumar.work`
 
 TaskFlow is a demo team project tracker. It has Kanban boards with drag-and-drop and a keyboard alternative. Tasks carry an assignee, due date, priority, labels and comments. There is a sortable, filterable and paginated task table, a team dashboard, and an admin area for members and roles. The front end is an Angular 22 app (standalone components, RxJS stores, reactive forms, Angular Material + CDK). It talks to a Node/Express REST API in TypeScript, which runs as a Vercel function in the same project. Every visitor signs in as a demo admin or demo member and gets a private sandbox. The sandbox is seeded from a fixed seed of **synthetic data** and can be reset at any time.
 
@@ -167,34 +167,57 @@ Target: **WCAG 2.1 AA**.
 
 ## Measurements
 
-Measured on **2026-12-09**. These come from the local production server (`npm run serve:prod`, gzip, the same build Vercel serves) using **Lighthouse 13.7.0** with its default mobile settings (simulated slow 4G, 4× CPU slowdown). Each run starts with a cold HTTP cache. The board was measured signed in as the demo member. The figures below are medians of 5 runs; the range is in brackets.
+All figures were measured on **2026-12-09** with **Lighthouse 13.7.0** at its default mobile settings (simulated slow 4G, 4× CPU slowdown). Each run starts with a cold HTTP cache, and the board was measured signed in as the demo member. Each figure is the median of 5 runs, with the range in brackets.
+
+**Live site** (<https://taskflow-flax-five.vercel.app>, Vercel, brotli, no database connected):
+
+| Page                      | Performance (mobile) | Accessibility | FCP   | LCP       | CLS   |
+| ------------------------- | -------------------- | ------------- | ----- | --------- | ----- |
+| Login `/login`            | **99** (98–99)       | **100**       | 0.8 s | 2.2 s     | 0.03  |
+| Board `/projects/prj_web` | **95** (91–96)       | **100**       | 0.8 s | 2.7–2.8 s | 0.059 |
+
+**Local production server** (`npm run serve:prod`, gzip):
 
 | Page                      | Performance (mobile) | Accessibility | FCP   | LCP       | CLS |
 | ------------------------- | -------------------- | ------------- | ----- | --------- | --- |
 | Login `/login`            | **96** (95–96)       | **100**       | 0.6 s | 2.6–2.8 s | 0   |
 | Board `/projects/prj_web` | **90** (87–90)       | **100**       | 0.6 s | 3.4–3.7 s | 0   |
 
-| Check                                  | Result (2026-12-09)                                                            |
-| -------------------------------------- | ------------------------------------------------------------------------------ |
-| axe violations (Cypress + cypress-axe) | **0**, on every page and dialog visited by the e2e suite                       |
-| Jest: Angular app                      | **80 tests** in 12 suites, all passing                                         |
-| Jest: API                              | **85 tests** in 4 suites, all passing (in-memory store + PGlite Postgres)      |
-| Cypress e2e                            | **16 tests** in 4 specs, all passing                                           |
-| Initial bundle (`ng build`)            | **401.08 kB** raw / **106.03 kB** estimated transfer. Everything else is lazy. |
-| Production site (Vercel)               | — (not deployed yet)                                                           |
+| Check                                  | Result (2026-12-09)                                                                                               |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| axe violations (Cypress + cypress-axe) | **0**, on every page and dialog visited by the e2e suite                                                          |
+| Jest: Angular app                      | **80 tests** in 12 suites, all passing                                                                            |
+| Jest: API                              | **85 tests** in 4 suites, all passing (in-memory store + PGlite Postgres)                                         |
+| Cypress e2e                            | **16 tests** in 4 specs, all passing                                                                              |
+| Initial bundle (`ng build`)            | **401.08 kB** raw / **106.03 kB** estimated transfer. Everything else is lazy.                                    |
+| Cypress e2e against the live site      | 14–16 of 16 pass. Only write-then-reload steps fail intermittently, because there is no database yet (see below). |
 
-**Performance note:** the board is at the ≥ 90 mobile target only on its median; individual runs ranged from 87 to 90. Its LCP waits for the lazy shell and board chunks plus two API calls, under simulated slow 4G. The main bundle is already just Angular, the router and auth. Material, forms, the search box (loaded when idle), icons and dialogs are all lazy. A static splash paints at about 0.6 s. These numbers will be re-measured on the live Vercel URL (brotli, HTTP/2) after deployment.
+**Performance notes:**
+
+- On the live site both pages are above the ≥ 90 mobile target on every run. Locally, the board ranged from 87 to 90.
+- The board's LCP waits for the lazy shell and board chunks plus two API calls. The main bundle is already just Angular, the router and auth; Material, forms, the search box (loaded when idle), icons and dialogs are all lazy. A static splash paints first.
+- The small live CLS comes from the "no database" banner. It is shown only in production without a database and appears once `/api/health` answers. It goes away when Neon is connected.
 
 ## Deploy (Vercel + Neon)
 
-[`vercel.json`](vercel.json) holds the build settings, the `/api/*` rewrite to the Express function, the SPA fallback and cache headers. To deploy:
+[`vercel.json`](vercel.json) holds the build settings, the `/api/*` rewrite to the Express function, the SPA fallback and cache headers.
+
+**Status on 2026-12-09:**
+
+- Steps 1–3 are done. The Vercel project `taskflow` is linked to this repo, so pushes to `main` deploy to production.
+- `JWT_SECRET` and `CYPRESS_INSTALL_BINARY` are set for Production. Preview deployments need `JWT_SECRET` too if you use them.
+- Steps 4 and 5 are still to do.
+
+> **Why the database matters on Vercel:** the in-memory store lives inside one function instance. Vercel can send consecutive requests to different instances. Each one then holds its own copy of a visitor's sandbox, so a move or a new task can seem to vanish on reload. Connecting Neon (step 4) fixes this.
+
+To deploy from scratch:
 
 1. **Import** `pavansrinivasmamidala/taskflow` in Vercel (_Add New… → Project_).
 2. **Framework preset:** Angular. **Root directory:** `./`. **Install:** `npm ci`. **Build:** `npm run build`. **Output:** `dist/taskflow/browser`. These are already set in `vercel.json`. Node.js version: 24.x (Project Settings → General).
 3. **Environment variables** (Production and Preview):
    - `JWT_SECRET`: a long random string, for example from `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
    - `CYPRESS_INSTALL_BINARY` = `0`.
-4. **Database (optional but recommended):** in the project, open _Storage → Marketplace → Neon_, create a database and connect it to the project. This sets `DATABASE_URL`. Redeploy. Migrations run on the first API request, or run `DATABASE_URL=… npm run db:migrate` from your machine. Without a database the app still works, using the in-memory store, and shows a banner saying demo changes aren't saved.
+4. **Database (optional but recommended):** in the project, open _Storage → Marketplace → Neon_, create a database and connect it to the project. This sets `DATABASE_URL`. Redeploy. Migrations run on the first API request, or run `DATABASE_URL=… npm run db:migrate` from your machine. Without a database the app still runs on the in-memory store, and shows a banner saying changes can disappear.
 5. **Custom domain:** add `taskflow.pavankumar.work` under _Settings → Domains_. Then create the DNS record Vercel shows, normally **`CNAME taskflow → cname.vercel-dns.com`**.
 6. Check `https://<your-domain>/api/health`. It should report `"storage":"postgres","persistent":true`.
 
